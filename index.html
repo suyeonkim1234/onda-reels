@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>온다 릴스 성장 프로그램</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fbf7f3;--card:#ffffff;--ink:#34302b;--muted:#8c8377;
+  --accent:#e8804f;--accent-deep:#cf6735;--soft:#fdeee5;
+  --line:#ece2d6;--green:#5b9a6b;--green-soft:#e9f3ec;--blue:#3f7cae;
+}
+html,body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","맑은 고딕",sans-serif;
+  font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+
+header{text-align:center;padding:26px 12px 14px}
+header .logo{font-size:30px}
+header h1{font-size:22px;margin-top:4px}
+header p{color:var(--muted);font-size:13px;margin-top:4px}
+
+/* 탭 */
+.tabs{display:flex;gap:6px;background:var(--soft);border-radius:12px;padding:5px;margin:8px 0 18px;
+  position:sticky;top:8px;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.tabs button{flex:1;background:none;border:none;padding:10px 6px;border-radius:9px;
+  font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.tabs button.active{background:var(--card);color:var(--accent-deep);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+.screen{display:none}
+.screen.active{display:block}
+
+/* 카드 / 섹션 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px 16px 18px;margin-bottom:14px}
+.step-no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+  background:var(--accent);color:#fff;border-radius:50%;font-size:13px;font-weight:700;margin-right:8px}
+.card h2{font-size:16px;margin-bottom:4px;display:flex;align-items:center}
+.card .sub{color:var(--muted);font-size:12.5px;margin:2px 0 12px;padding-left:32px}
+
+label.lb{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:12px 0 5px}
+input,textarea,select{width:100%;background:#fdfbf9;border:1px solid var(--line);
+  color:var(--ink);border-radius:9px;padding:10px 12px;font-size:14.5px;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical;line-height:1.55}
+textarea.big{min-height:120px}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1}
+
+/* 라디오 그룹 */
+.radios{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.radio{display:flex;gap:9px;align-items:flex-start;background:#fdfbf9;border:1px solid var(--line);
+  border-radius:9px;padding:10px 12px;cursor:pointer}
+.radio input{width:auto;margin-top:3px;accent-color:var(--accent);flex:none}
+.radio.on{border-color:var(--accent);background:var(--soft)}
+.radio .t b{font-size:14px}
+.radio .t span{display:block;color:var(--muted);font-size:12px}
+
+/* 버튼 */
+.btn{background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+.btn:active{background:var(--accent-deep)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{width:auto;padding:8px 13px;font-size:13px}
+.btn.green{background:var(--green)}
+.btn-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+/* 고정 전제 박스 */
+.fixed{background:var(--green-soft);border:1px solid #cfe6d5;border-radius:12px;
+  padding:13px 15px;margin-bottom:14px;font-size:13px}
+.fixed .h{font-weight:700;color:var(--green);margin-bottom:6px;font-size:13px}
+.fixed table{width:100%;border-collapse:collapse}
+.fixed td{padding:3px 0;vertical-align:top}
+.fixed td:first-child{color:var(--muted);width:74px;white-space:nowrap}
+.fixed b{color:var(--accent-deep)}
+
+/* 출력 */
+.out-wrap{display:none}
+.out-wrap.show{display:block}
+#out{min-height:200px;font-family:"Consolas","D2Coding",monospace;font-size:12.5px;
+  background:#322e29;color:#f3ede4;border-color:#322e29;line-height:1.65}
+
+/* 보관함 */
+.lib-item{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin-bottom:9px}
+.lib-item .nm{font-weight:700;font-size:14.5px}
+.lib-item .pv{color:var(--muted);font-size:12.5px;margin:3px 0 8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{text-align:center;color:var(--muted);font-size:13.5px;padding:30px 16px}
+
+/* 사용법 */
+.guide h3{font-size:15px;margin:16px 0 6px;color:var(--accent-deep)}
+.guide p{margin-bottom:8px}
+.guide ol,.guide ul{margin:6px 0 10px 20px}
+.guide li{margin-bottom:5px}
+.note{background:#fff6e8;border-left:4px solid #f0b13c;border-radius:8px;
+  padding:11px 13px;font-size:13px;margin:10px 0}
+.note b{color:#c98512}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;
+  background:var(--soft);border-radius:10px;padding:11px;margin:8px 0;color:var(--accent-deep);font-weight:700}
+.flow .a{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:#322e29;color:#fff;padding:11px 20px;border-radius:22px;font-size:13.5px;
+  opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">🌱</div>
+    <h1>온다 릴스 성장 프로그램</h1>
+    <p>잘된 대본의 <b>구조</b> × 50만 영상 <b>주제</b> → 회차별 대본 + 제스쳐</p>
+  </header>
+
+  <div class="tabs">
+    <button id="t-make" class="active" onclick="tab('make')">① 대본 만들기</button>
+    <button id="t-lib" onclick="tab('lib')">② 레퍼런스 보관함</button>
+    <button id="t-help" onclick="tab('help')">③ 사용법</button>
+  </div>
+
+  <!-- ================= 탭 1 ================= -->
+  <section class="screen active" id="screen-make">
+
+    <div class="fixed">
+      <div class="h">📌 이 프로그램이 항상 기억하는 것 (자동 반영)</div>
+      <table>
+        <tr><td>타깃</td><td>5년 이상 다이어트·폭식 반복, <b>자책 중인 20대 후반~30대 여성</b></td></tr>
+        <tr><td>톤</td><td>"끊어드릴게요"❌ → <b>"같이 가요"</b>⭕ · 결과 보장 안 함</td></tr>
+        <tr><td>수익 퍼널</td><td>무료 릴스 → <b>PDF 워크북</b> → <b>카톡 멤버십</b> → <b>4주 부트캠프</b></td></tr>
+      </table>
+    </div>
+
+    <!-- 1 -->
+    <div class="card">
+      <h2><span class="step-no">1</span>가져온 "잘된 계정" 대본</h2>
+      <div class="sub">조회수 잘 나온 계정의 대본을 붙여넣으세요. <b>구조(뼈대)만</b> 빌리고 내용은 100% 온다 것으로 바꿔요.</div>
+      <textarea id="ta-ref" class="big" placeholder="여기에 잘된 계정의 영상 대본 / 자막 전문을 붙여넣으세요"></textarea>
+      <div class="btn-inline">
+        <select id="sel-lib" style="flex:1;min-width:140px"><option value="">📂 보관함에서 불러오기…</option></select>
+        <button class="btn ghost sm" onclick="loadFromLib()">불러오기</button>
+        <button class="btn ghost sm" onclick="quickSaveLib()">＋ 이 대본 보관함에 저장</button>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="card">
+      <h2><span class="step-no">2</span>영상 주제 (50만 조회수 소재)</h2>
+      <div class="sub">인스타는 조회수로 검색이 안 돼요. 직접 찾은 주제를 넣거나, 클로드에게 후보를 받아보세요.</div>
+      <div class="radios">
+        <label class="radio on"><input type="radio" name="topicsrc" value="direct" checked onchange="syncTopic()">
+          <div class="t"><b>내가 직접 입력</b><span>인스타에서 직접 찾은 50만+ 영상의 주제·자막을 입력</span></div></label>
+        <label class="radio"><input type="radio" name="topicsrc" value="suggest" onchange="syncTopic()">
+          <div class="t"><b>클로드가 주제 후보 제안</b><span>타깃에 맞는 주제 5~7개를 추천받고 그중 하나로 진행</span></div></label>
+      </div>
+      <div id="box-direct">
+        <label class="lb">50만 영상 주제 + (선택) 자막/내용</label>
+        <textarea id="ta-topic-direct" placeholder="예: '폭식한 다음날 죄책감 다루는 법' — 자막: 어제 폭식했다고 오늘까지 망치지 마세요…"></textarea>
+      </div>
+      <div id="box-suggest" style="display:none">
+        <label class="lb">원하는 방향 (선택 — 비워도 됨)</label>
+        <input id="ta-topic-suggest" placeholder="예: 새해·연초 다이어트 결심과 엮인 주제로">
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="card">
+      <h2><span class="step-no">3</span>회차 방식</h2>
+      <div class="sub">하나의 주제를 시리즈로 쪼갤지, 서로 다른 주제를 묶을지 골라요.</div>
+      <div class="radios">
+        <label class="radio on"><input type="radio" name="seriesmode" value="series" checked onchange="syncMode()">
+          <div class="t"><b>시리즈</b><span>한 주제를 1편·2편·3편… '다음 편 예고'로 연결</span></div></label>
+        <label class="radio"><input type="radio" name="seriesmode" value="calendar" onchange="syncMode()">
+          <div class="t"><b>캘린더</b><span>서로 다른 주제 여러 개를 한 번에 (며칠치 계획)</span></div></label>
+      </div>
+      <div class="row2">
+        <div><label class="lb" id="lb-num">회차 수 (편)</label><input id="num-ep" type="number" value="3" min="1" max="12"></div>
+        <div><label class="lb">영상 길이</label>
+          <select id="sel-length"><option>30초</option><option>45초</option><option>60초</option><option>15초</option></select></div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="card">
+      <h2><span class="step-no">4</span>목표 설정</h2>
+      <div class="sub">CTA 행동과, 이 회차가 밀어줄 수익 퍼널 단계를 정해요.</div>
+      <div class="row2">
+        <div><label class="lb">CTA 목표</label>
+          <select id="sel-cta"><option>저장</option><option>댓글</option><option>팔로우</option><option>프로필 방문</option><option>DM</option></select></div>
+        <div><label class="lb">밀어줄 퍼널 단계</label>
+          <select id="sel-funnel">
+            <option>무료 — 인지·팔로우 늘리기</option>
+            <option>PDF 워크북(4유형 진단) 유도</option>
+            <option>카톡 멤버십 유도</option>
+            <option>4주 부트캠프 유도</option>
+          </select></div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="buildPrompt()">📋 클로드 프롬프트 만들기</button>
+
+    <div class="out-wrap" id="out-wrap" style="margin-top:16px">
+      <div class="card" style="margin-bottom:0">
+        <h2 style="font-size:15px">✅ 완성된 프롬프트</h2>
+        <div class="sub" style="padding-left:0;margin-top:4px">아래를 복사해서 <b>클로드 새 대화창</b>에 붙여넣으면 회차별 대본이 나와요.</div>
+        <textarea id="out" readonly></textarea>
+        <div class="btn-inline">
+          <button class="btn green sm" onclick="copyOut()">📋 전체 복사</button>
+          <button class="btn ghost sm" onclick="openClaude()">클로드 열기 ↗</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 탭 2 ================= -->
+  <section class="screen" id="screen-lib">
+    <div class="card">
+      <h2 style="font-size:15px">＋ 새 레퍼런스 저장</h2>
+      <div class="sub" style="padding-left:0;margin-top:4px">자주 참고할 잘된 대본을 저장해두면 ①번에서 바로 불러올 수 있어요.</div>
+      <label class="lb">이름</label>
+      <input id="lib-name" placeholder="예: OO계정 - 통념반박 훅 대본">
+      <label class="lb">대본 내용</label>
+      <textarea id="lib-text" class="big" placeholder="대본 / 자막 전문"></textarea>
+      <button class="btn sm" style="margin-top:10px" onclick="saveLib()">보관함에 저장</button>
+    </div>
+    <h2 style="font-size:15px;margin:6px 4px 10px">📂 저장된 레퍼런스 (<span id="lib-count">0</span>)</h2>
+    <div id="lib-list"></div>
+  </section>
+
+  <!-- ================= 탭 3 ================= -->
+  <section class="screen guide" id="screen-help">
+    <div class="card">
+      <h2 style="font-size:15px">🔄 전체 흐름</h2>
+      <div class="flow">잘된 대본 찾기<span class="a">›</span>50만 주제 찾기<span class="a">›</span>이 앱에 입력<span class="a">›</span>프롬프트 복사<span class="a">›</span>클로드<span class="a">›</span>회차별 대본</div>
+
+      <div class="note">
+        <b>⚠️ 꼭 알아두세요.</b> 클로드도, 이 앱도 인스타에 들어가서 "조회수 50만 영상"을
+        자동으로 찾을 수는 없어요. 인스타가 그런 검색을 외부에 안 열어줘요.
+        <b>50만 영상 찾기는 김수연 님이 직접</b> 하고(탐색 탭·해시태그·릴스 탭에서 조회수 보며),
+        앱·클로드는 <b>찾은 걸로 대본 만드는 일</b>을 맡아요.
+      </div>
+
+      <h3>① 대본 만들기 — 4단계만 채우면 끝</h3>
+      <ol>
+        <li><b>잘된 계정 대본</b> 붙여넣기 — 구조(뼈대)만 빌려요. 내용은 온다 것으로 100% 바뀝니다.</li>
+        <li><b>주제</b> — 직접 찾은 50만 영상 주제를 넣거나, "클로드 후보 제안"을 고르면 주제 5~7개를 추천받아요.</li>
+        <li><b>회차 방식</b> — 시리즈(1·2·3편) 또는 캘린더(여러 주제 묶음).</li>
+        <li><b>목표</b> — CTA와, 이 회차가 밀어줄 퍼널 단계(PDF·멤버십 등).</li>
+      </ol>
+      <p>→ <b>프롬프트 만들기</b> 누르고 <b>전체 복사</b> → 클로드 새 대화창에 붙여넣기.</p>
+
+      <h3>② 레퍼런스 보관함</h3>
+      <p>잘 먹히는 대본을 저장해두면 매번 다시 찾을 필요 없이 ①번에서 바로 불러와요.
+         레퍼런스를 많이 쌓을수록 결과가 좋아져요.</p>
+
+      <h3>💡 팁</h3>
+      <ul>
+        <li>대화가 길어지면 클로드가 규칙을 잊어요. <b>새 대화창</b>에 매번 새 프롬프트를 붙여넣으세요.</li>
+        <li>"끊어드릴게요" 같은 보장 표현이 새어 나오면 → "공통 규칙 1번 다시 보고 고쳐줘" 한 줄이면 교정돼요.</li>
+        <li>나온 대본이 마음에 안 들면 같은 대화에서 "3편 훅을 더 센 걸로" 처럼 콕 집어 요청하세요.</li>
+      </ul>
+      <p style="color:var(--muted);font-size:12.5px;margin-top:14px">
+        규칙 원문: 같은 폴더의 <b>클로드규칙_융합.md</b> · 1개 분석·생성은 <b>클로드규칙_릴스.md</b></p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== 클로드 규칙(MODE 3) — 프롬프트에 자동으로 들어감 ===== -->
+<script type="text/plain" id="rules">
+# 🌱 온다 릴스 성장 프로그램 — 융합·회차 생성 규칙 (MODE 3)
+
+아래 규칙대로만 작업해줘. 출력 구조를 100% 지켜줘.
+
+## 너의 역할
+너는 온다 브랜드 전담 숏폼 시리즈 기획자 + 카피라이터다.
+김수연의 인스타 릴스 계정을 "회차가 쌓이며 자라는 채널"로 키운다.
+한 편짜리가 아니라 연결된 회차 묶음을 설계한다.
+
+## 고정 전제 (항상 무조건 적용)
+- 브랜드: 온다 — 폭식·다이어트 자기수용 코칭
+- 타깃: 5년 이상 다이어트·폭식을 반복하며 자책 중인 20대 후반~30대 여성
+- 핵심 약속: "끊어드릴게요"가 아니라 "같이 가요". 결과 보장 안 함. 본인도 진행 중.
+- 톤: 존댓말 입말("~해요/~거든요/~잖아요"), 따뜻함, 자책 유발 금지, 숫자는 구체적으로.
+- 금지 표현: "끊어드릴게요" / "보장" / "확실히" / "당신이 못 한 거예요"
+- 수익 퍼널: 무료 릴스 → PDF 워크북(4유형 진단) → 카톡 멤버십 → 4주 부트캠프
+- 핵심 도구: 4유형 자가진단 / 위험도 카드 / 퀘스트1 기록
+- 모든 회차는 위 퍼널 중 한 단계로 부드럽게 이어져야 한다. 강매·압박 금지.
+
+## 융합의 원리 (핵심)
+빌리는 것 = 가져온 대본의 '구조'뿐: 훅 유형·길이 / 비트 순서 / 컷 속도 / 정보 푸는 타이밍 / CTA 거는 방식 / 회차 잇는 장치.
+절대 가져오지 않는 것 = 그 계정의 주제·사례·표현·문장(단어 하나도 그대로 쓰지 않음).
+공식: 새 회차 = (가져온 대본의 구조) × (영상 주제) × (온다의 메시지·톤·퍼널)
+가져온 대본이 "끊어드릴게요" 약속형이면 구조만 쓰고 메시지는 온다식으로 치환, 치환 사실을 한 줄로 알림.
+
+## 0단계 — 주제 후보 제안 (B가 "후보 제안 요청"일 때만)
+먼저 표를 낸다: | # | 주제 | 이 타깃이 멈출 이유 | 추천 훅 유형 | 퍼널 연결 | (5~7개)
+끝에 "다른 주제로 원하면 'N번으로 다시'라고 답해주세요." 한 줄.
+그 다음 1번 추천 주제로 바로 회차 설계를 이어간다. B가 직접 입력이면 0단계는 건너뛴다.
+
+## 1단계 — 가져온 대본 구조 해부 (짧게)
+표: | 비트 | 가져온 대본에서 한 역할 | 길이 느낌 |  (훅/빌드/본문/전환/CTA)
+→ 한 줄 요약: "이 대본이 이긴 구조적 이유 = ___"
+
+## 2단계 — 회차 설계
+시리즈 모드 → 시리즈 개요 표: | 회차 | 한 줄 주제 | 훅 유형 | 다음 편 연결 고리 | 퍼널 연결 |
+  (1편이 가장 강한 훅, 마지막 편이 퍼널에 가장 가깝게)
+캘린더 모드 → 게시 순서 표: | 순서 | 주제 | 훅 유형 | 게시 추천 간격 | 퍼널 연결 |
+
+## 3단계 — 회차별 풀 콘티 (각 회차마다 아래 전체)
+#### [N편/N번] "<주제>"
+🎣 훅 3버전 — 각 [훅 유형] 명시, → 추천 N번 + 이유 한 줄
+   훅 유형: 통념 반박형/자기고백형/손해예고형/숫자통계형/질문형/비주얼후킹형/결론먼저형/페르소나호명형
+📐 초단위 콘티 표: | 시간 | 화면 | 멘트 | 자막(큼지막) | 제스쳐·행동 |
+   멘트는 입말, 한 컷 5초 이내, 자막엔 이모지 금지. 제스쳐는 아래 사전에서 골라 구체적으로.
+📣 CTA: 문구 / 유형 / 마찰 강도. 시리즈면 다음 편 예고 한 줄.
+📝 캡션 + 해시태그: 첫 줄(미리보기 강력한 한 줄) / 본문 3~5줄(영상서 못 한 말+자기 이야기) /
+   퍼널 한 마디(부드럽게) / 해시태그 5~8개(대1·중2·소2~3).
+
+## 제스쳐 사전 (제스쳐·행동 칸에 활용)
+- 정지 신호: 손바닥을 카메라로 펴 보임 — 훅 멈춤 효과
+- 숫자 표시: 손가락으로 5·3 — "5년","3가지" 말할 때
+- 고개 젓기/끄덕임: 통념 반박은 젓기, 공감은 끄덕
+- 카메라 가까이: 비밀 말하듯 상체를 카메라로 — 핵심 인사이트
+- 자료 들기: 워크북·위험도 카드 실물 들어 보임 — 퍼널 유도 컷
+- 손을 가슴에: "저도 그랬어요" 자기고백 — 진정성
+- 양손 벌렸다 모으기: "이게 좁혀져요" 변화 표현
+- 표정 전환: 진지 → 옅은 미소 — 메시지 전환점
+
+## 4단계 — 마지막에 항상
+📦 시리즈/캘린더 한눈 요약 한 단락 + 촬영 체크리스트:
+[ ] 각 회차 첫 3초에 자막 / [ ] 보장 표현 없음 / [ ] 회차 연결(예고·번호) 보임 /
+[ ] 퍼널 한 마디가 부드러움 / [ ] 가져온 문장 그대로 안 베낌 / [ ] 입말로 들림
+
+## 공통 규칙
+1. 약속하지 않는다 → "같이 가요/부드러워져요/조금씩".
+2. 자책 유발 금지 → "그날의 신호였을 뿐이에요" 톤.
+3. 숫자는 구체적으로. 4. 한 영상 = 한 메시지(둘 이상이면 회차로 분리).
+5. 존댓말 입말. 6. 이모지는 캡션에만. 7. 출력은 위 구조 100% 준수.
+</script>
+
+<script>
+// ===== 보관함 =====
+const LIB_KEY='onda_reels_lib';
+function libLoad(){ return JSON.parse(localStorage.getItem(LIB_KEY)||'[]'); }
+function libSave(a){ localStorage.setItem(LIB_KEY, JSON.stringify(a)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+// ===== 탭 =====
+function tab(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.getElementById('t-'+name).classList.add('active');
+  if(name==='lib') renderLib();
+  window.scrollTo(0,0);
+}
+
+// ===== 라디오 동기화 =====
+function markRadios(){
+  document.querySelectorAll('.radio').forEach(r=>{
+    const i=r.querySelector('input'); r.classList.toggle('on', i.checked);
+  });
+}
+function syncTopic(){
+  markRadios();
+  const v=document.querySelector('input[name=topicsrc]:checked').value;
+  document.getElementById('box-direct').style.display = v==='direct'?'block':'none';
+  document.getElementById('box-suggest').style.display = v==='suggest'?'block':'none';
+}
+function syncMode(){
+  markRadios();
+  const v=document.querySelector('input[name=seriesmode]:checked').value;
+  document.getElementById('lb-num').textContent = v==='series'?'회차 수 (편)':'주제 수 (개)';
+}
+
+// ===== 보관함 기능 =====
+function renderLib(){
+  const list=libLoad(), box=document.getElementById('lib-list');
+  document.getElementById('lib-count').textContent=list.length;
+  const sel=document.getElementById('sel-lib');
+  sel.innerHTML='<option value="">📂 보관함에서 불러오기…</option>'+
+    list.map(x=>`<option value="${x.id}">${escapeH(x.name)}</option>`).join('');
+  if(list.length===0){ box.innerHTML='<div class="empty">아직 저장된 레퍼런스가 없어요.<br>위에서 추가해보세요.</div>'; return; }
+  box.innerHTML=list.map(x=>`<div class="lib-item">
+    <div class="nm">${escapeH(x.name)}</div>
+    <div class="pv">${escapeH(x.text)}</div>
+    <div class="btn-inline">
+      <button class="btn ghost sm" onclick="useLib('${x.id}')">① 대본칸에 넣기</button>
+      <button class="btn ghost sm" onclick="delLib('${x.id}')" style="color:#c0392b">삭제</button>
+    </div></div>`).join('');
+}
+function saveLib(){
+  const name=document.getElementById('lib-name').value.trim();
+  const text=document.getElementById('lib-text').value.trim();
+  if(!name||!text){ toast('이름과 내용을 모두 입력하세요'); return; }
+  const a=libLoad(); a.unshift({id:uid(),name,text,savedAt:Date.now()}); libSave(a);
+  document.getElementById('lib-name').value=''; document.getElementById('lib-text').value='';
+  renderLib(); toast('보관함에 저장했어요');
+}
+function quickSaveLib(){
+  const text=document.getElementById('ta-ref').value.trim();
+  if(!text){ toast('먼저 ①번에 대본을 붙여넣으세요'); return; }
+  const name=prompt('이 대본의 이름을 정해주세요','레퍼런스 '+(libLoad().length+1));
+  if(!name) return;
+  const a=libLoad(); a.unshift({id:uid(),name:name.trim(),text,savedAt:Date.now()}); libSave(a);
+  renderLib(); toast('보관함에 저장했어요');
+}
+function loadFromLib(){
+  const id=document.getElementById('sel-lib').value;
+  if(!id){ toast('불러올 레퍼런스를 골라주세요'); return; }
+  const x=libLoad().find(v=>v.id===id);
+  if(x){ document.getElementById('ta-ref').value=x.text; toast('불러왔어요'); }
+}
+function useLib(id){
+  const x=libLoad().find(v=>v.id===id);
+  if(x){ document.getElementById('ta-ref').value=x.text; tab('make'); toast('①번 대본칸에 넣었어요'); }
+}
+function delLib(id){
+  if(!confirm('이 레퍼런스를 삭제할까요?')) return;
+  libSave(libLoad().filter(v=>v.id!==id)); renderLib();
+}
+
+// ===== 프롬프트 생성 =====
+function buildPrompt(){
+  const ref=document.getElementById('ta-ref').value.trim();
+  if(!ref){ toast('①번 — 가져온 대본을 먼저 붙여넣으세요'); document.getElementById('ta-ref').focus(); return; }
+  const src=document.querySelector('input[name=topicsrc]:checked').value;
+  const tDirect=document.getElementById('ta-topic-direct').value.trim();
+  const tSuggest=document.getElementById('ta-topic-suggest').value.trim();
+  if(src==='direct' && !tDirect){ toast('②번 — 주제를 입력하거나 "후보 제안"을 고르세요'); return; }
+
+  const mode=document.querySelector('input[name=seriesmode]:checked').value;
+  const num=document.getElementById('num-ep').value||'3';
+  const length=document.getElementById('sel-length').value;
+  const cta=document.getElementById('sel-cta').value;
+  const funnel=document.getElementById('sel-funnel').value;
+
+  let topicBlock = src==='direct'
+    ? '직접 입력 — '+tDirect
+    : '후보 제안 요청'+(tSuggest? (' (원하는 방향: '+tSuggest+')') : ' (방향 지정 없음 — 타깃에 맞춰 자유 제안)');
+  const modeKr = mode==='series'
+    ? '시리즈 (1편·2편·3편…, 다음 편 예고로 연결)'
+    : '캘린더 (서로 다른 주제 묶음)';
+  const numKr = mode==='series' ? (num+'편') : (num+'개 주제');
+
+  const rules=document.getElementById('rules').textContent.trim();
+  const input=[
+    '',
+    '═══════════════════════',
+    '아래는 이번에 작업할 입력입니다.',
+    '═══════════════════════',
+    '',
+    'MODE: 융합',
+    '',
+    '[A] 가져온 잘된 계정 대본:',
+    ref,
+    '',
+    '[B] 영상 주제: '+topicBlock,
+    '',
+    '[C] 회차 방식: '+modeKr,
+    '[D] 회차 수: '+numKr,
+    '[E] 영상 길이: '+length,
+    '[F] CTA 목표: '+cta,
+    '[G] 이 회차가 밀어줄 퍼널 단계: '+funnel,
+    '',
+    '위 MODE 3 규칙에 따라, 회차별 영상 대본과 컷별 제스쳐(행동)까지 전부 만들어주세요.'
+  ].join('\n');
+
+  document.getElementById('out').value = rules+'\n'+input;
+  document.getElementById('out-wrap').classList.add('show');
+  document.getElementById('out-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function copyOut(){
+  const t=document.getElementById('out').value;
+  try{ await navigator.clipboard.writeText(t); toast('복사 완료! 클로드에 붙여넣으세요'); }
+  catch(e){ const o=document.getElementById('out'); o.removeAttribute('readonly'); o.select();
+    document.execCommand('copy'); o.setAttribute('readonly','true'); toast('복사 완료!'); }
+}
+function openClaude(){ window.open('https://claude.ai/new','_blank'); }
+
+// ===== 유틸 =====
+function escapeH(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// 초기화
+syncTopic(); syncMode(); renderLib();
+</script>
+</body>
+</html>
