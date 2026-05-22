@@ -76,7 +76,7 @@ textarea.big{min-height:120px}
 
 /* 연결 배너 */
 .banner{border-radius:11px;padding:11px 14px;margin-bottom:14px;font-size:13px;font-weight:600;cursor:pointer}
-.banner.no{background:#fff6e8;border:1px solid #f0d9a8;color:#b9831a}
+.banner.no{background:#eef4f8;border:1px solid #d3e3ee;color:#3f7cae}
 .banner.ok{background:var(--green-soft);border:1px solid #cfe6d5;color:var(--green);cursor:default}
 
 /* 결과 */
@@ -238,10 +238,8 @@ textarea.big{min-height:120px}
       </div>
     </div>
 
-    <button class="btn" id="btn-gen" onclick="generate()">✨ 대본 생성하기</button>
-    <div class="btn-inline" style="justify-content:center">
-      <button class="btn ghost sm" onclick="copyPromptOnly()">프롬프트만 복사 (수동용)</button>
-    </div>
+    <button class="btn" id="btn-gen">✨ 대본 생성하기</button>
+    <div id="sub-action" style="text-align:center;margin-top:9px;font-size:12.5px"></div>
 
     <!-- 결과 -->
     <div class="card result-card" id="result-card" style="margin-top:16px">
@@ -514,7 +512,20 @@ function modelLabel(){
 function refreshBanner(){
   const b=document.getElementById('conn-banner');
   if(getKey()){ b.className='banner ok'; b.textContent='✓ 클로드 연결됨 · 모델: '+modelLabel(); }
-  else { b.className='banner no'; b.textContent='⚠ API 키가 없어요 — 탭해서 설정하기'; }
+  else { b.className='banner no'; b.textContent='💡 무료 모드 — 프롬프트를 복사해 클로드에 붙여넣어요 (탭: 키 설정)'; }
+  refreshButtons();
+}
+function refreshButtons(){
+  const btn=document.getElementById('btn-gen'), sub=document.getElementById('sub-action');
+  if(!btn||!sub) return;
+  if(getKey()){
+    btn.textContent='✨ 대본 생성하기'; btn.onclick=generate;
+    sub.innerHTML='<span id="sub-link" style="color:var(--muted);cursor:pointer;text-decoration:underline">프롬프트만 복사 (수동용)</span>';
+  }else{
+    btn.textContent='📋 프롬프트 만들어 복사하기'; btn.onclick=copyPromptOnly;
+    sub.innerHTML='<span style="color:var(--muted)">⚙️ 설정에서 API 키를 넣으면 복사 없이 앱에서 바로 생성돼요</span>';
+  }
+  const lk=document.getElementById('sub-link'); if(lk) lk.onclick=copyPromptOnly;
 }
 
 // ===== 보관함 =====
